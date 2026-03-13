@@ -122,7 +122,9 @@ typedef struct{
   int16_t   cmd1;
   int16_t   cmd2;
   int16_t   speedR_meas;
+  int16_t   right_dcCurr;
   int16_t   speedL_meas;
+  int16_t   left_dcCurr;
   int16_t   batVoltage;
   int16_t   boardTemp;
   uint16_t  cmdLed;
@@ -513,7 +515,9 @@ int main(void) {
         Feedback.cmd1           = (int16_t)input1[inIdx].cmd;
         Feedback.cmd2           = (int16_t)input2[inIdx].cmd;
         Feedback.speedR_meas	  = (int16_t)rtY_Right.n_mot;
+        Feedback.right_dcCurr	  = (int16_t)right_dc_curr;
         Feedback.speedL_meas	  = (int16_t)rtY_Left.n_mot;
+        Feedback.left_dcCurr	  = (int16_t)left_dc_curr;
         Feedback.batVoltage	    = (int16_t)batVoltageCalib;
         Feedback.boardTemp	    = (int16_t)board_temp_deg_c;
 
@@ -529,8 +533,16 @@ int main(void) {
         #if defined(FEEDBACK_SERIAL_USART3)
           if(__HAL_DMA_GET_COUNTER(huart3.hdmatx) == 0) {
             Feedback.cmdLed     = (uint16_t)sideboard_leds_R;
-            Feedback.checksum   = (uint16_t)(Feedback.start ^ Feedback.cmd1 ^ Feedback.cmd2 ^ Feedback.speedR_meas ^ Feedback.speedL_meas 
-                                           ^ Feedback.batVoltage ^ Feedback.boardTemp ^ Feedback.cmdLed);
+            Feedback.checksum   = (uint16_t)(Feedback.start ^ 
+              Feedback.cmd1 ^ 
+              Feedback.cmd2 ^ 
+              Feedback.speedR_meas ^ 
+              Feedback.right_dcCurr ^ 
+              Feedback.speedL_meas ^ 
+              Feedback.left_dcCurr ^ 
+              Feedback.batVoltage ^ 
+              Feedback.boardTemp ^ 
+              Feedback.cmdLed);
 
             HAL_UART_Transmit_DMA(&huart3, (uint8_t *)&Feedback, sizeof(Feedback));
           }
